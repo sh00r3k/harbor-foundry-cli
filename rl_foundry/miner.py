@@ -18,20 +18,17 @@ HIGH_VALUE_KEYWORDS: dict[str, tuple[str, int]] = {
     "race": ("concurrency-tx", 22),
     "concurren": ("concurrency-tx", 22),
     "atomic": ("concurrency-tx", 20),
-    "транзакц": ("concurrency-tx", 20),
     "transaction": ("concurrency-tx", 18),
     "idempot": ("concurrency-tx", 20),
     "lock": ("concurrency-tx", 16),
     "deadlock": ("concurrency-tx", 20),
     "semaphore": ("concurrency-tx", 18),
-    "овердрафт": ("concurrency-tx", 16),
-    "леджер": ("concurrency-tx", 14),
+    "overdraft": ("concurrency-tx", 16),
     "ledger": ("concurrency-tx", 14),
     "mq ": ("distributed-mq", 18),
     "eventbus": ("distributed-mq", 18),
     "stability": ("distributed-mq", 14),
     "cache": ("caching-consistency", 16),
-    "кеш": ("caching-consistency", 16),
     "invalidate": ("caching-consistency", 18),
     "vuln": ("auth-security", 22),
     "cve": ("auth-security", 22),
@@ -50,7 +47,7 @@ HIGH_VALUE_KEYWORDS: dict[str, tuple[str, int]] = {
 }
 
 FIX_SIGNAL_WORDS = (
-    "fix", "исправ", "баг", "ошибк", "concurren", "stability",
+    "fix", "bugfix", "defect", "fault", "concurren", "stability",
     "invalidate", "race", "deadlock", "leak",
 )
 

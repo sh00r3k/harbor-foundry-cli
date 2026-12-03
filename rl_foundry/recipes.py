@@ -85,7 +85,7 @@ def extract_recipe_from_commit(
     layers = infer_layers(touched_paths)
 
     low_all = (subject + " " + " ".join(body_lines)).lower()
-    if any(k in low_all for k in ("транзакц", "transaction", "atomic", "race", "овердрафт", "claim")):
+    if any(k in low_all for k in ("transaction", "atomic", "race", "overdraft", "claim")):
         category = "concurrency-and-transactions"
         failure_mode = "Non-atomic multi-step state transition + concurrent check-then-act race"
     elif any(k in low_all for k in ("vuln", "idor", "auth", "confirm", "entitlement")):

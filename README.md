@@ -1,5 +1,8 @@
 # harbor-foundry-cli (`rlf`)
 
+[![CI](https://github.com/sh00r3k/harbor-foundry-cli/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sh00r3k/harbor-foundry-cli/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 12-gate static linter, air-gapped Podman/Docker verifier, and sandboxed `Pass@k` agent calibrator for **Harbor 0.20+ (`schema_version = "1.3"`)** RLVR software engineering tasks.
 
 Implemented entirely on the **Python 3.11+ standard library** (`tomllib`, `sqlite3`, `tarfile`, `unittest`) with zero required third-party Python packages. When an official `harbor` installation is detected, `rlf` automatically runs native Pydantic `Task` and `DatasetManifest` validation alongside its static and container gates.
