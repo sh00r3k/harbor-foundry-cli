@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+*.log
+.DS_Store
+
+# Pipeline runtime state & artifacts
+state/
+catalog/
+build/
+dist/
