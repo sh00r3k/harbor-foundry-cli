@@ -1,7 +1,8 @@
 # harbor-foundry-cli (`rlf`)
 
-[![CI](https://github.com/sh00r3k/harbor-foundry-cli/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sh00r3k/harbor-foundry-cli/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/sh00r3k/harbor-foundry-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/sh00r3k/harbor-foundry-cli/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/sh00r3k/harbor-foundry-cli)](https://github.com/sh00r3k/harbor-foundry-cli/releases/latest)
 
 12-gate static linter, air-gapped Podman/Docker verifier, and sandboxed `Pass@k` agent calibrator for **Harbor 0.20+ (`schema_version = "1.3"`)** RLVR software engineering tasks.
 
@@ -9,14 +10,46 @@ Implemented entirely on the **Python 3.11+ standard library** (`tomllib`, `sqlit
 
 Companion sample environments verified with this CLI: [`sh00r3k/harbor-enterprise-rl-samples`](https://github.com/sh00r3k/harbor-enterprise-rl-samples).
 
+## Install in one command
+
+Run directly without cloning (`harbor-foundry` and `rlf` console scripts are exposed via [`pyproject.toml`](./pyproject.toml)):
+
+```bash
+# Run the 12-gate linter from PyPI in an ephemeral uv environment
+uvx harbor-foundry lint ./tasks/my-task
+
+# Or run directly from the Git repository before/without PyPI
+uvx --from git+https://github.com/sh00r3k/harbor-foundry-cli harbor-foundry lint ./tasks/my-task
+
+# Persistent isolated CLI installation (provides `harbor-foundry` and `rlf`)
+pipx install harbor-foundry
+```
+
+### Lint a Harbor task in CI in 3 lines of YAML
+
+External Harbor and RLVR task authors can gate pull requests with the bundled composite GitHub Action ([`action.yml`](./action.yml)):
+
+```yaml
+- uses: sh00r3k/harbor-foundry-cli@v0.2.0
+  with:
+    path: tasks/my-task
+```
+
+Optional inputs: `forbid` (comma-separated NDA/brand identifiers blocked by Gate 10), `allow-minimal` (`"true"` for reference templates below the Gate 4 floor), `harbor-sdk` (`"true"` to install `harbor>=0.20.0` for Gate 11 Pydantic validation), and `python-version` (default `"3.12"`). Step output `passed` equals `"true"` when all 12 gates pass. See [`.github/workflows/action-selftest.yml`](./.github/workflows/action-selftest.yml) and [`.github/workflows/lint-task.yml`](./.github/workflows/lint-task.yml).
+
 ---
 
 ## Architecture & Pipeline Stages
 
-```text
-git repo ──► rlf mine / dossier ──► Harbor 1.3 task ──► rlf lint (12 gates)
-                                                               │
-dataset.tar.gz ◄── rlf pack ◄── rlf calibrate (Pass@k) ◄── rlf verify (--network none)
+```mermaid
+flowchart LR
+    Source["Authorized Git history"] --> Brief["mine / dossier"]
+    Brief --> Task["Harbor task"]
+    Task --> Lint["lint"]
+    Lint --> Verify["verify: NOP and Oracle"]
+    Verify --> Cert["Task digest certificate"]
+    Cert --> Pack["pack"]
+    Verify --> Cal["calibrate: blind trials"]
 ```
 
 ### 1. 12-Gate Static Linter (`rlf lint`)
@@ -72,14 +105,14 @@ python3 -m unittest discover -s tests -v
 ./bin/rlf lint tasks/_template --allow-minimal
 
 # Run full 12-gate lint + 3x --network none container verification on a production task
-./bin/rlf lint /path/to/task-dir
-./bin/rlf verify /path/to/task-dir --runs 3
+harbor-foundry lint /path/to/task-dir
+harbor-foundry verify /path/to/task-dir --runs 3
 
 # Measure blind Pass@4 with an external coding agent
-./bin/rlf calibrate /path/to/task-dir --agent codex -k 4 --timeout 600
+harbor-foundry calibrate /path/to/task-dir --agent codex -k 4 --timeout 600
 
 # Export verified tasks into a Harbor 1.3 dataset bundle
-./bin/rlf pack enterprise-v1 /path/to/task-a /path/to/task-b --org rlfoundry
+harbor-foundry pack enterprise-v1 /path/to/task-a /path/to/task-b --org rlfoundry
 ```
 
 ---
@@ -88,6 +121,7 @@ python3 -m unittest discover -s tests -v
 
 | Variable | Description |
 | :--- | :--- |
+| `RLF_HOME` | Optional directory for `state/`, `build/`, and `dist/` artifacts when invoked via `uvx` or `pipx` (defaults to current working directory outside a source checkout). |
 | `RLF_FORBID_TERMS` | Comma-separated list of case-insensitive tokens blocked by Gate 10 and scrubbed from recipes/dossiers (e.g. `client-alpha,project-aurora`). |
 | `RLF_DENY_PATHS` | Comma-separated path substrings blocked by `rlf mine` / `rlf dossier` unless `--allow-donor` is passed. |
 | `RLF_DENY_REMOTES` | Comma-separated Git remote substrings blocked by `rlf mine` / `rlf dossier` unless `--allow-donor` is passed. |
@@ -99,9 +133,12 @@ python3 -m unittest discover -s tests -v
 
 ```text
 harbor-foundry-cli/
-├── bin/rlf                     # CLI entrypoint (mine, queue, extract-recipe, dossier, lint, verify, calibrate, pack, status)
+├── action.yml                  # GitHub Actions Marketplace composite action
+├── pyproject.toml              # Zero-dependency PyPI packaging (`harbor-foundry` / `rlf`)
+├── bin/rlf                     # Source-checkout CLI wrapper
 ├── rl_foundry/
-│   ├── config.py               # Harbor 1.3 constants, secret regexes, and configurable NDA/IP firewall rules
+│   ├── cli.py                  # Console-script entrypoint (`rl_foundry.cli:main`)
+│   ├── config.py               # Harbor 1.3 constants, secret regexes, and NDA/IP firewall rules
 │   ├── linter.py               # 12-gate static, STCG, secret, anti-hint, and native Harbor validator
 │   ├── verifier.py             # 3-phase --network none Podman/Docker verifier & SHA-256 certifier
 │   ├── calibrator.py           # Blind /app workspace extractor, Pass@k runner, and SFT patch harvester
@@ -115,6 +152,19 @@ harbor-foundry-cli/
 ```
 
 ---
+
+## Design Decisions & Trade-offs
+
+The linter catches layout and prompt errors before a container build. Only an executable verifier can establish the reward contract. The packager binds certification to a digest of the task tree, so even a small edit incurs another verification run. Blind calibration separates agent-visible files from evaluator inputs and pays for a fresh verification of each candidate.
+
+## Reproducible verification
+
+Run from the repository root. [Source revision `1d7863b`](https://github.com/sh00r3k/harbor-foundry-cli/tree/1d7863b0f5abfbfae774474e03339b00353e214f) · [CI recipe](.github/workflows/ci.yml) · [Passing run](https://github.com/sh00r3k/harbor-foundry-cli/actions/runs/47220600096)
+
+| Check | Command | Expected result |
+| --- | --- | --- |
+| CLI regression suite (Python 3.12 in CI) | `python3 -m unittest discover -s tests -v` | 10 tests |
+| Template layout (no container) | `./bin/rlf lint tasks/_template --allow-minimal` | Minimal template passes |
 
 ## License
 
