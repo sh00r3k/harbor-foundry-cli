@@ -1,0 +1,80 @@
+name: "Harbor Foundry Lint"
+description: "Lint Harbor 0.20+ (schema 1.3) RLVR tasks with 12 static, anti-cheat, STCG, and secret gates."
+author: "Alexandr Petrushin"
+
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  path:
+    description: "Path to the Harbor task directory to lint (defaults to repository root unless task-path is set)."
+    required: false
+    default: ""
+  task-path:
+    description: "Alias for path: Harbor task directory to lint."
+    required: false
+    default: "."
+  forbid:
+    description: "Comma-separated NDA or brand identifiers blocked by Gate 10."
+    required: false
+    default: ""
+  allow-minimal:
+    description: "Permit the minimal reference template below the Gate 4 anti-toy floor ('true' or 'false')."
+    required: false
+    default: "false"
+  python-version:
+    description: "Python 3.11+ version used to execute the linter."
+    required: false
+    default: "3.12"
+  harbor-sdk:
+    description: "Install official harbor>=0.20.0 to enable Gate 11 native Pydantic validation ('true' or 'false')."
+    required: false
+    default: "false"
+
+outputs:
+  passed:
+    description: "'true' when all 12 Harbor 1.3 lint gates pass."
+    value: ${{ steps.lint.outputs.passed }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Lint Harbor task
+      id: lint
+      shell: bash
+      env:
+        ACTION_ROOT: ${{ github.action_path }}
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_TASK_PATH: ${{ inputs.task-path }}
+        INPUT_FORBID: ${{ inputs.forbid }}
+        INPUT_ALLOW_MINIMAL: ${{ inputs.allow-minimal }}
+        INPUT_HARBOR_SDK: ${{ inputs.harbor-sdk }}
+      run: |
+        set -euo pipefail
+        case "${INPUT_ALLOW_MINIMAL}" in
+          true|false) ;;
+          *) echo "::error::allow-minimal must be 'true' or 'false' (got '${INPUT_ALLOW_MINIMAL}')" >&2; exit 2 ;;
+        esac
+        case "${INPUT_HARBOR_SDK}" in
+          true|false) ;;
+          *) echo "::error::harbor-sdk must be 'true' or 'false' (got '${INPUT_HARBOR_SDK}')" >&2; exit 2 ;;
+        esac
+        if [ "${INPUT_HARBOR_SDK}" = "true" ]; then
+          python3 -m pip install --disable-pip-version-check --quiet "harbor>=0.20.0"
+        fi
+        target="${INPUT_PATH:-${INPUT_TASK_PATH:-.}}"
+        args=(lint "${target}")
+        if [ "${INPUT_ALLOW_MINIMAL}" = "true" ]; then
+          args+=(--allow-minimal)
+        fi
+        if [ -n "${INPUT_FORBID}" ]; then
+          args+=(--forbid "${INPUT_FORBID}")
+        fi
+        PYTHONPATH="${ACTION_ROOT}${PYTHONPATH:+:${PYTHONPATH}}" python3 -m rl_foundry.cli "${args[@]}"
+        echo "passed=true" >> "${GITHUB_OUTPUT}"

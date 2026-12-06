@@ -1,0 +1,30 @@
+name: action-selftest
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - "action.yml"
+      - "pyproject.toml"
+      - "rl_foundry/**"
+      - "tasks/_template/**"
+      - ".github/workflows/action-selftest.yml"
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  composite-action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: template-check
+        uses: ./
+        with:
+          path: tasks/_template
+          allow-minimal: "true"
+          forbid: "example-forbidden-org"
+      - name: Verify action output
+        run: test "${{ steps.template-check.outputs.passed }}" = "true"

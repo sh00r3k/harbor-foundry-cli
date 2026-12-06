@@ -8,7 +8,19 @@ import shutil
 from pathlib import Path
 from typing import Iterable
 
-ROOT_DIR = Path(__file__).resolve().parent.parent
+_PKG_PARENT = Path(__file__).resolve().parent.parent
+
+
+def _resolve_root_dir() -> Path:
+    override = os.environ.get("RLF_HOME", "").strip()
+    if override:
+        return Path(override).expanduser().resolve()
+    if (_PKG_PARENT / "bin" / "rlf").is_file():
+        return _PKG_PARENT
+    return Path.cwd()
+
+
+ROOT_DIR = _resolve_root_dir()
 STATE_DIR = ROOT_DIR / "state"
 DB_PATH = STATE_DIR / "foundry.db"
 RECIPES_DIR = ROOT_DIR / "catalog" / "recipes"

@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "harbor-foundry"
+version = "0.2.0"
+description = "12-gate static linter, air-gapped verifier, and sandboxed Pass@k calibrator for Harbor 1.3 RLVR tasks."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { file = "LICENSE" }
+authors = [{ name = "Alexandr Petrushin", email = "sh00r3k@gmail.com" }]
+keywords = [
+  "harbor",
+  "rlvr",
+  "reinforcement-learning",
+  "benchmark",
+  "linter",
+  "agent-evaluation",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Quality Assurance",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = []
+
+[project.optional-dependencies]
+harbor = ["harbor>=0.20.0"]
+
+[project.urls]
+Homepage = "https://github.com/sh00r3k/harbor-foundry-cli"
+Repository = "https://github.com/sh00r3k/harbor-foundry-cli"
+Issues = "https://github.com/sh00r3k/harbor-foundry-cli/issues"
+Changelog = "https://github.com/sh00r3k/harbor-foundry-cli/releases"
+
+[project.scripts]
+harbor-foundry = "rl_foundry.cli:main"
+rlf = "rl_foundry.cli:main"
+
+[tool.setuptools]
+packages = ["rl_foundry"]
